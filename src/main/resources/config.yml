@@ -1,0 +1,33 @@
+currency-symbol: "$"
+slot-tiers:
+  lucky-bones:
+    bet: 10
+  skulljack:
+    bet: 500
+  dread-admiral:
+    bet: 10000
+# One genuine Gold Doubloon represents 250 currency. Slot payouts use the
+# authored 27-outcome tables. All table prizes below are whole physical Doubloons.
+physical-coin-value: 250.0
+max-coin-payout: 64
+# Cash received for each genuine doubloon at a Blackwake Exchange Clerk.
+doubloon-exchange-value: 250.0
+animation-ticks: 60
+roulette-animation-ticks: 80
+roulette-wager: 500
+blackjack-wager: 1250
+war-wager: 500
+card-session-timeout-seconds: 30
+derby-wager-amounts: [10, 50, 100, 500]
+derby-win-multiplier: 5.0
+derby-race-interval-seconds: 600
+derby-betting-lock-seconds: 30
+derby-race-duration-seconds: 15
+derby-broadcasts: true
+# Maximum radius accepted by /casino city create and resize. Radius 512 is a
+# 1025x1025-chunk region, approximately 16,400x16,400 blocks. Boundary lookup
+# does not allocate one entry per claimed chunk, so large spawn regions remain efficient.
+city-max-chunk-radius: 512
+# Maximum radius accepted by /casino zone create and resize. Zones are silent,
+# broad protection layers intended to contain cities, roads, and undeveloped land.
+zone-max-chunk-radius: 1024

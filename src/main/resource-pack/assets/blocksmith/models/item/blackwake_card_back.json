@@ -1,0 +1,6 @@
+{
+  "parent": "minecraft:item/generated",
+  "textures": {
+    "layer0": "blocksmith:block/blackwake_blackjack_table/dealer_face-down_hole_card_61"
+  }
+}

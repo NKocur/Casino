@@ -1,0 +1,373 @@
+plugins {
+    id 'java'
+}
+
+group = 'com.corporatecraft'
+version = '0.1.0-SNAPSHOT'
+def corporateCraftProject = file((findProperty('corporateCraftProjectDir') ?: '../CorporateCraft').toString())
+def bankProject = file((findProperty('bankProjectDir') ?: '../Bank').toString())
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://repo.papermc.io/repository/maven-public/' }
+}
+
+java {
+    toolchain { languageVersion = JavaLanguageVersion.of(25) }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.release = 25
+    options.encoding = 'UTF-8'
+}
+
+dependencies {
+    compileOnly "io.papermc.paper:paper-api:${paperApiVersion}"
+    compileOnly files(new File(corporateCraftProject, 'build/libs/CorporateCraft-0.1.0-SNAPSHOT.jar'))
+    implementation 'org.xerial:sqlite-jdbc:3.46.1.3'
+    testImplementation platform('org.junit:junit-bom:5.11.4')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
+}
+
+tasks.test { useJUnitPlatform() }
+
+processResources {
+    filesMatching('plugin.yml') { expand(version: project.version) }
+}
+
+def casinoPackSource = layout.buildDirectory.dir('generated/casino-pack')
+
+tasks.register('prepareCasinoPack', Sync) {
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/blackwake_skulljack-paper-26.2.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/deckhand_s_lucky_bones-paper-26.2.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/dread_admiral_s_kraken_jackpot-paper-26.2.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/blackwake_gold_doubloon-minecraft-26.2-test-pack.zip'))) {
+        include 'assets/**'
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/emerald_fortune_roulette-paper-26.2.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/blackwake_blackjack_table-paper-26.2.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/blackwake_casino_war_table-paper-26.2.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/blackwake_corsair_coin_toss-paper-26.2.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/fantasy_daily_rewards-blackwake_playing_cards-collection.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/fantasy_daily_rewards-blackwake_wall_derby-collection (2).zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details -> details.path = details.path.substring('resource-pack/'.length()) }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/Blackwake Exchange/Blackwake-Exchange-Clerk.zip'))) {
+        include 'resource-pack/assets/**'
+        eachFile { details ->
+            details.path = details.path.substring('resource-pack/'.length())
+            if (details.path == 'assets/blocksmith/textures/entity/untitled_character.png') {
+                details.path = 'assets/blocksmith/textures/item/blackwake_exchange_clerk.png'
+            }
+        }
+        includeEmptyDirs = false
+    }
+    from(zipTree(layout.projectDirectory.file('resources/model-zips/Blackwake-boatman.zip'))) {
+        include 'untitled_character.png'
+        eachFile { details -> details.path = 'assets/blocksmith/textures/item/blackwake_boatman.png' }
+        includeEmptyDirs = false
+    }
+    from(layout.projectDirectory.dir('src/main/resource-pack')) {
+        include 'assets/**'
+    }
+    into casinoPackSource
+    doLast {
+        def bonePivots = [
+                'cabinet.json'       : [8.0, 0.0, 8.0],
+                'skull_reel.json'    : [4.9, 14.1, 2.1],
+                'doubloon_reel.json' : [8.0, 14.1, 2.1],
+                'parrot_reel.json'   : [11.1, 14.1, 2.1],
+                'pull_lever.json'    : [15.5, 12.5, 8.5]
+        ]
+        fileTree(casinoPackSource).matching {
+            include 'assets/blocksmith/models/item/blackwake_skulljack.json'
+            include 'assets/blocksmith/models/item/blackwake_skulljack/bone/*.json'
+            include 'assets/blocksmith/models/item/deckhand_s_lucky_bones.json'
+            include 'assets/blocksmith/models/item/deckhand_s_lucky_bones/bone/*.json'
+            include 'assets/blocksmith/models/item/dread_admiral_s_kraken_jackpot.json'
+            include 'assets/blocksmith/models/item/dread_admiral_s_kraken_jackpot/bone/*.json'
+            include 'assets/blocksmith/models/item/emerald_fortune_roulette.json'
+            include 'assets/blocksmith/models/item/emerald_fortune_roulette/bone/*.json'
+            include 'assets/blocksmith/models/item/blackwake_blackjack_table.json'
+            include 'assets/blocksmith/models/item/blackwake_blackjack_table/bone/*.json'
+            include 'assets/blocksmith/models/item/blackwake_casino_war_table.json'
+            include 'assets/blocksmith/models/item/blackwake_casino_war_table/bone/*.json'
+            include 'assets/blocksmith/models/item/blackwake_corsair_coin_toss.json'
+            include 'assets/blocksmith/models/item/blackwake_corsair_coin_toss/bone/*.json'
+            include 'assets/blocksmith/models/item/wall_derby_*.json'
+            include 'assets/blocksmith/models/item/wall_derby_*/bone/*.json'
+            include 'assets/blocksmith/models/item/crimson_corsair.json'
+            include 'assets/blocksmith/models/item/crimson_corsair/*.json'
+            include 'assets/blocksmith/models/item/crimson_corsair/bone/*.json'
+            include 'assets/blocksmith/models/item/golden_doubloon.json'
+            include 'assets/blocksmith/models/item/golden_doubloon/*.json'
+            include 'assets/blocksmith/models/item/golden_doubloon/bone/*.json'
+            include 'assets/blocksmith/models/item/cursed_kraken.json'
+            include 'assets/blocksmith/models/item/cursed_kraken/*.json'
+            include 'assets/blocksmith/models/item/cursed_kraken/bone/*.json'
+            include 'assets/blocksmith/models/item/pale_marauder.json'
+            include 'assets/blocksmith/models/item/pale_marauder/*.json'
+            include 'assets/blocksmith/models/item/pale_marauder/bone/*.json'
+            include 'assets/blocksmith/models/item/emerald_privateer.json'
+            include 'assets/blocksmith/models/item/emerald_privateer/*.json'
+            include 'assets/blocksmith/models/item/emerald_privateer/bone/*.json'
+        }.files.each { modelFile ->
+            def model = new groovy.json.JsonSlurper().parse(modelFile)
+            // Skulljack's older export is full-model-space; the roulette bundle
+            // declares geometry_space=pivot_local and must not be shifted again.
+            def pivot = modelFile.path.contains('blackwake_skulljack') && modelFile.parentFile.name == 'bone'
+                    ? bonePivots[modelFile.name] : null
+            // The Admiral cabinet is 36px tall in its pivot-local export, but
+            // vanilla model elements are restricted to -16..32. Recenter the
+            // complete cabinet by 4px here; SlotMachineRig restores that 4px
+            // as an ItemDisplay translation so its world position is unchanged.
+            def isDreadCabinet = modelFile.path.contains('dread_admiral_s_kraken_jackpot')
+                    && modelFile.parentFile.name == 'bone' && modelFile.name == 'cabinet.json'
+            def isCoinTossCabinet = modelFile.path.contains('blackwake_corsair_coin_toss')
+                    && modelFile.parentFile.name == 'bone' && modelFile.name == 'coin_toss_cabinet.json'
+            model.elements.each { element ->
+                // The Paper bundle exports each bone in full-model coordinates.
+                // Recenter bone geometry around [8,8,8], Minecraft's ItemDisplay
+                // model center, so runtime rotations occur about the authored pivot.
+                if (pivot != null) {
+                    element.from = (0..2).collect { axis -> element.from[axis] - pivot[axis] + 8.0 }
+                    element.to = (0..2).collect { axis -> element.to[axis] - pivot[axis] + 8.0 }
+                    if (element.rotation?.origin != null) {
+                        element.rotation.origin = (0..2).collect { axis ->
+                            element.rotation.origin[axis] - pivot[axis] + 8.0
+                        }
+                    }
+                }
+                if (isDreadCabinet) {
+                    element.from[1] -= 4.0
+                    element.to[1] -= 4.0
+                    if (element.rotation?.origin != null) element.rotation.origin[1] -= 4.0
+                }
+                if (isCoinTossCabinet) {
+                    element.from[1] -= 4.0
+                    element.to[1] -= 4.0
+                    if (element.rotation?.origin != null) element.rotation.origin[1] -= 4.0
+                }
+                element.faces.values().each { face ->
+                    if (!face.containsKey('uv')) face.uv = [0, 0, 16, 16]
+                }
+                [element.from, element.to].each { point ->
+                    point.each { coordinate ->
+                        if (coordinate < -16.0 || coordinate > 32.0) {
+                            throw new GradleException("Model coordinate outside Minecraft's -16..32 limit in ${modelFile}: ${point}")
+                        }
+                    }
+                }
+            }
+            if (model.textures && !model.textures.containsKey('particle')) {
+                model.textures.particle = model.textures.values().first()
+            }
+            modelFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(model)) + System.lineSeparator()
+        }
+
+        // Generate pivot-local physical card variants from the four authored
+        // animated card bones. The original second element is a fixed pip, so
+        // retain the card slab and map its full top/bottom face to each of the
+        // 52 Blackwake collection textures.
+        def cardRanks = ['ace','two','three','four','five','six','seven','eight','nine','ten','jack','queen','king']
+        def cardSuits = ['spades','hearts','clubs','diamonds']
+        def cardBones = ['player_ace','player_king','dealer_face-up_card','dealer_hole_card']
+        cardBones.each { bone ->
+            File source = new File(casinoPackSource.get().asFile,
+                    "assets/blocksmith/models/item/blackwake_blackjack_table/bone/${bone}.json")
+            def sourceModel = new groovy.json.JsonSlurper().parse(source)
+            cardSuits.each { suit -> cardRanks.each { rank ->
+                String card = "blackwake_${rank}_of_${suit}"
+                def model = new groovy.json.JsonSlurper().parseText(groovy.json.JsonOutput.toJson(sourceModel))
+                model.textures = [card: "blocksmith:item/${card}", particle: "blocksmith:item/${card}"]
+                model.elements = [model.elements[0]]
+                model.elements[0].faces.each { direction, face ->
+                    face.texture = '#card'
+                    face.uv = direction in ['up','down'] ? [0,0,16,16] : [0,0,16,1]
+                }
+                File modelFile = new File(casinoPackSource.get().asFile,
+                        "assets/blocksmith/models/item/blackwake_blackjack_table/cards/${bone}/${card}.json")
+                modelFile.parentFile.mkdirs()
+                modelFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(model)) + System.lineSeparator()
+                File itemFile = new File(casinoPackSource.get().asFile,
+                        "assets/blocksmith/items/blackwake_blackjack_table/cards/${bone}/${card}.json")
+                itemFile.parentFile.mkdirs()
+                itemFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+                        model: [type:'minecraft:model', model:"blocksmith:item/blackwake_blackjack_table/cards/${bone}/${card}"]
+                ])) + System.lineSeparator()
+            }}
+        }
+        String holeBone = 'dealer_hole_card'
+        def backModel = new groovy.json.JsonSlurper().parse(new File(casinoPackSource.get().asFile,
+                "assets/blocksmith/models/item/blackwake_blackjack_table/bone/${holeBone}.json"))
+        backModel.textures = [
+                card:'blocksmith:block/blackwake_blackjack_table/dealer_face-down_hole_card_61',
+                particle:'blocksmith:block/blackwake_blackjack_table/dealer_face-down_hole_card_61'
+        ]
+        backModel.elements = [backModel.elements[0]]
+        backModel.elements[0].faces.each { direction, face ->
+            face.texture='#card'; face.uv = direction in ['up','down'] ? [0,0,16,16] : [0,0,16,1]
+        }
+        File backModelFile = new File(casinoPackSource.get().asFile,
+                "assets/blocksmith/models/item/blackwake_blackjack_table/cards/${holeBone}/blackwake_card_back.json")
+        backModelFile.parentFile.mkdirs()
+        backModelFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(backModel)) + System.lineSeparator()
+        File backItemFile = new File(casinoPackSource.get().asFile,
+                "assets/blocksmith/items/blackwake_blackjack_table/cards/${holeBone}/blackwake_card_back.json")
+        backItemFile.parentFile.mkdirs()
+        backItemFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+                model:[type:'minecraft:model',model:"blocksmith:item/blackwake_blackjack_table/cards/${holeBone}/blackwake_card_back"]
+        ])) + System.lineSeparator()
+
+        // Casino War reuses the same 52 Blackwake faces on its four authored,
+        // pivot-local card bones. Keeping one generated model per bone retains
+        // the table export's exact card orientation and pivot.
+        def warCardBones = ['player_battle_card','dealer_battle_card','player_war_card','dealer_war_card']
+        warCardBones.each { bone ->
+            File source = new File(casinoPackSource.get().asFile,
+                    "assets/blocksmith/models/item/blackwake_casino_war_table/bone/${bone}.json")
+            def sourceModel = new groovy.json.JsonSlurper().parse(source)
+            cardSuits.each { suit -> cardRanks.each { rank ->
+                String card = "blackwake_${rank}_of_${suit}"
+                def model = new groovy.json.JsonSlurper().parseText(groovy.json.JsonOutput.toJson(sourceModel))
+                model.textures = [card: "blocksmith:item/${card}", particle: "blocksmith:item/${card}"]
+                model.elements = [model.elements[0]]
+                model.elements[0].faces.each { direction, face ->
+                    face.texture = '#card'
+                    face.uv = direction in ['up','down'] ? [0,0,16,16] : [0,0,16,1]
+                }
+                File modelFile = new File(casinoPackSource.get().asFile,
+                        "assets/blocksmith/models/item/blackwake_casino_war_table/cards/${bone}/${card}.json")
+                modelFile.parentFile.mkdirs()
+                modelFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(model)) + System.lineSeparator()
+                File itemFile = new File(casinoPackSource.get().asFile,
+                        "assets/blocksmith/items/blackwake_casino_war_table/cards/${bone}/${card}.json")
+                itemFile.parentFile.mkdirs()
+                itemFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson([
+                        model: [type:'minecraft:model', model:"blocksmith:item/blackwake_casino_war_table/cards/${bone}/${card}"]
+                ])) + System.lineSeparator()
+            }}
+        }
+        File warItem = new File(casinoPackSource.get().asFile,
+                'assets/blocksmith/items/blackwake_casino_war_table.json')
+        if (!warItem.exists()) throw new GradleException('Casino War table item model is missing')
+        [
+                'assets/blocksmith/items/blackwake_corsair_coin_toss.json',
+                'assets/blocksmith/models/item/blackwake_corsair_coin_toss.json',
+                'assets/blocksmith/items/blackwake_corsair_coin_toss/bone/coin_toss_cabinet.json',
+                'assets/blocksmith/items/blackwake_corsair_coin_toss/bone/two-sided_toss_coin.json',
+                'assets/blocksmith/items/blackwake_corsair_coin_toss/bone/place_bet_lever.json'
+        ].each { path ->
+            if (!new File(casinoPackSource.get().asFile, path).exists())
+                throw new GradleException("Missing Corsair Coin Toss asset: ${path}")
+        }
+        ['deckhand_s_lucky_bones','blackwake_skulljack','dread_admiral_s_kraken_jackpot'].each { machine ->
+            ['items','models/item'].each { type ->
+                File machineAsset = new File(casinoPackSource.get().asFile,
+                        "assets/blocksmith/${type}/${machine}.json")
+                if (!machineAsset.exists()) throw new GradleException("Missing slot tier asset: ${machineAsset}")
+            }
+            ['cabinet','skull_reel','doubloon_reel','parrot_reel','pull_lever'].each { bone ->
+                ['items','models/item'].each { type ->
+                    File boneAsset = new File(casinoPackSource.get().asFile,
+                            "assets/blocksmith/${type}/${machine}/bone/${bone}.json")
+                    if (!boneAsset.exists()) throw new GradleException("Missing slot tier bone: ${boneAsset}")
+                }
+            }
+        }
+        warCardBones.each { bone ->
+            cardSuits.each { suit -> cardRanks.each { rank ->
+                String card = "blackwake_${rank}_of_${suit}"
+                ['items','models/item'].each { type ->
+                    File generated = new File(casinoPackSource.get().asFile,
+                            "assets/blocksmith/${type}/blackwake_casino_war_table/cards/${bone}/${card}.json")
+                    if (!generated.exists()) throw new GradleException("Missing Casino War card asset: ${generated}")
+                }
+            }}
+        }
+        [
+                'assets/blocksmith/items/blackwake_exchange_clerk.json',
+                'assets/blocksmith/models/item/blackwake_exchange_clerk.json',
+                'assets/blocksmith/textures/item/blackwake_exchange_clerk.png'
+        ].each { path ->
+            File asset = new File(casinoPackSource.get().asFile, path)
+            if (!asset.exists()) throw new GradleException("Missing Blackwake Exchange Clerk asset: ${asset}")
+        }
+        [
+                'assets/blocksmith/items/blackwake_boatman.json',
+                'assets/blocksmith/models/item/blackwake_boatman.json',
+                'assets/blocksmith/textures/item/blackwake_boatman.png'
+        ].each { path ->
+            File asset = new File(casinoPackSource.get().asFile, path)
+            if (!asset.exists()) throw new GradleException("Missing Blackwake Boatman asset: ${asset}")
+        }
+    }
+}
+
+def combinedBase = objects.fileProperty().fileValue(new File(
+        bankProject, 'build/distributions/CorporateCraft-GE-BankATM-Pack.zip'))
+def combinedPackSource = layout.buildDirectory.dir('generated/combined-pack')
+
+tasks.register('prepareCombinedResourcePack', Sync) {
+    dependsOn tasks.prepareCasinoPack
+    doFirst {
+        if (!combinedBase.get().asFile.exists()) {
+            throw new GradleException("Build Bank's CorporateCraft-GE-BankATM-Pack.zip before assembling Casino")
+        }
+    }
+    from({ zipTree(combinedBase.get().asFile) })
+    from(casinoPackSource)
+    into combinedPackSource
+    doLast {
+        File metadataFile = combinedPackSource.get().file('pack.mcmeta').asFile
+        def metadata = new groovy.json.JsonSlurper().parse(metadataFile)
+        metadata.pack.min_format = 84
+        metadata.pack.max_format = 88
+        metadata.pack.description = 'CorporateCraft GE + BankATM + Casino + Boatman v6'
+        metadataFile.text = groovy.json.JsonOutput.prettyPrint(groovy.json.JsonOutput.toJson(metadata)) + System.lineSeparator()
+    }
+}
+
+tasks.register('combinedResourcePack', Zip) {
+    dependsOn tasks.prepareCombinedResourcePack
+    from combinedPackSource
+    destinationDirectory = layout.buildDirectory.dir('distributions')
+    archiveFileName = 'CorporateCraft-GE-BankATM-Casino-Pack-v6.zip'
+}
+
+tasks.assemble { dependsOn tasks.combinedResourcePack }

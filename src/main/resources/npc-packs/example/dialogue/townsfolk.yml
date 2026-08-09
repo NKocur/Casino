@@ -1,0 +1,9 @@
+greeting:
+  - "Fair winds, traveler."
+  - "Welcome to our city."
+interact:
+  - "Fine weather for seeing the town, isn't it?"
+  - "The docks are never quiet for long."
+idle:
+  - "Another busy day..."
+  - "I wonder when the next ship arrives."

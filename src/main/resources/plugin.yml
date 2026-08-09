@@ -1,0 +1,49 @@
+name: BlackwakeCasino
+version: '${version}'
+main: com.corporatecraft.casino.CasinoPlugin
+api-version: '26.2'
+description: Casino games, travel, and administrator-defined protected cities for CorporateCraft.
+authors: [CorporateCraft]
+depend: [CorporateCraft]
+softdepend: [Vault]
+libraries:
+  - org.xerial:sqlite-jdbc:3.46.1.3
+commands:
+  casino:
+    description: Administers casino games and pirate doubloons.
+    usage: /casino <give ...|remove|open [game]|derby start|city ...|zone ...|atlas ...|npc ...|help>
+    permission: casino.use
+permissions:
+  casino.use:
+    description: Allows players to use casino games.
+    default: true
+  casino.place:
+    description: Allows placement and normal breaking of casino games.
+    default: op
+  casino.admin:
+    description: Allows giving and removing casino machines and coins.
+    default: op
+    children:
+      casino.city.admin: true
+      casino.city.bypass: true
+      casino.zone.admin: true
+      casino.protection.bypass: true
+      casino.npc.admin: true
+  casino.city.admin:
+    description: Allows creation and administration of protected cities.
+    default: op
+  casino.city.bypass:
+    description: Bypasses all city protection rules.
+    default: op
+  casino.zone.admin:
+    description: Allows creation and administration of broad protection zones.
+    default: op
+  casino.protection.bypass:
+    description: Bypasses city and protection-zone rules.
+    default: op
+  casino.atlas:
+    description: Allows a player to receive and use the World Atlas.
+    default: true
+  casino.npc.admin:
+    description: Allows placement, editing, movement, pack reload, repair, and removal of managed NPCs.
+    default: op

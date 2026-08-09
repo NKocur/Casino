@@ -1,0 +1,83 @@
+# Gradle and Java build output
+.gradle/
+build/
+out/
+*.class
+*.jar
+
+# IDE and editor state
+.idea/
+.vscode/
+*.iml
+*.ipr
+*.iws
+.project
+.classpath
+.settings/
+
+# Codex/workbench local sessions
+.codex-workbench-sessions/
+.skillops-workbench-sessions/
+
+# Operating-system files
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Logs, crash reports, and temporary files
+*.log
+logs/
+crash-reports/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Local Minecraft/Paper server runtime
+server/
+run/
+plugins/
+world/
+world_nether/
+world_the_end/
+cache/
+libraries/
+versions/
+bundler/
+eula.txt
+server.properties
+usercache.json
+whitelist.json
+ops.json
+banned-players.json
+banned-ips.json
+
+# Casino, NPC, city, and other local persistence
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+cities.yml
+zones.yml
+npcs.yml
+
+# Secrets and machine-local environment
+.env
+.env.*
+!.env.example
+*.key
+*.pem
+secrets.yml
+credentials.yml
+
+# Generated distributions (source model ZIPs under resources/model-zips remain tracked)
+distributions/
+
+# Test reports and coverage
+.coverage/
+coverage/
+test-results/
+reports/
+

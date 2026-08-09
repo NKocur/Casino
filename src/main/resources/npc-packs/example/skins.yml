@@ -1,0 +1,9 @@
+skins:
+  default: {}
+  # Player-name profiles are resolved by Paper/Minecraft when the mannequin is shown.
+  # sailor:
+  #   player-name: ExamplePlayer
+  # Signed base64 texture properties can also be supplied without depending on an account:
+  # custom:
+  #   texture-value: "base64 texture property"
+  #   texture-signature: "optional Mojang signature"

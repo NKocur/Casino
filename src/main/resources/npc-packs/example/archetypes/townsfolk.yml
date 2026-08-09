@@ -1,0 +1,10 @@
+id: townsfolk
+display-name: Townsfolk
+skin: default
+behavior: dialogue
+look-distance: 8
+movement:
+  mode: wander
+  radius: 12
+  speed: 0.8
+dialogue-file: dialogue/townsfolk.yml
